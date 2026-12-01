@@ -148,3 +148,285 @@ The main design principle is separation of responsibilities. The Supervisor coor
 
 
 ===============================================================================================
+## Build Agents and LangGraph State graph with conditional edges.
+
+```py
+# ==================================================
+# STEP 1: IMPORT LIBRARIES AND INITIALIZE LLM
+# ==================================================
+
+from typing import TypedDict
+from langgraph.graph import StateGraph, START, END
+from langchain_openai import ChatOpenAI
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+
+
+# ==================================================
+# STEP 2: DEFINE SHARED STATE
+# ==================================================
+
+class AgentState(TypedDict, total=False):
+    user_query: str
+    requirements: str
+    code: str
+    monitoring_report: str
+    approved: bool
+
+
+# ==================================================
+# STEP 3: DEFINE AGENTS
+# ==================================================
+
+# Agent 1: Requirement Gathering Agent
+def requirement_gathering(state: AgentState):
+    response = llm.invoke(
+        f"Gather requirements for: {state['user_query']}"
+    )
+    return {"requirements": response.content}
+
+
+# Agent 2: Coding Agent
+def coding(state: AgentState):
+    response = llm.invoke(
+        f"Generate Python code for: {state['requirements']}"
+    )
+    return {"code": response.content}
+
+
+# Agent 3: Monitoring Agent
+def monitoring(state: AgentState):
+    response = llm.invoke(
+        f"Review this code for bugs: {state['code']}"
+    )
+    return {"monitoring_report": response.content}
+
+
+# ==================================================
+# STEP 4: IMPLEMENT HUMAN-IN-THE-LOOP (HITL)
+# ==================================================
+
+def human_approval(state: AgentState):
+    print(state["requirements"])
+
+    approval = input("Do you approve? (yes/no): ")
+
+    return {"approved": approval.lower().strip() == "yes"}
+
+
+# ==================================================
+# STEP 5: DEFINE CONDITIONAL ROUTING
+# ==================================================
+
+def approval_router(state: AgentState):
+    if state["approved"]:
+        return "coding"
+    return END
+
+
+# ==================================================
+# STEP 6: BUILD AND COMPILE THE WORKFLOW
+# ==================================================
+
+# 6.1 Initialize StateGraph
+builder = StateGraph(AgentState)
+
+
+# 6.2 Register Nodes
+builder.add_node("requirement_gathering", requirement_gathering)
+builder.add_node("human_approval", human_approval)
+builder.add_node("coding", coding)
+builder.add_node("monitoring", monitoring)
+
+
+# 6.3 Define Edges
+builder.add_edge(START, "requirement_gathering")
+builder.add_edge("requirement_gathering", "human_approval")
+
+
+# 6.4 Define Conditional Edges
+builder.add_conditional_edges(
+    "human_approval",
+    approval_router
+)
+
+builder.add_edge("coding", "monitoring")
+builder.add_edge("monitoring", END)
+
+
+# 6.5 Compile the Graph
+graph = builder.compile()
+
+
+# ==================================================
+# STEP 7: EXECUTE THE WORKFLOW
+# ==================================================
+
+result = graph.invoke({
+    "user_query": "Create a Python calculator"
+})
+
+
+# ==================================================
+# STEP 8: DISPLAY FINAL RESULTS
+# ==================================================
+
+if result["approved"]:
+    print("Generated Code:", result["code"])
+    print("Monitoring Report:", result["monitoring_report"])
+else:
+    print("Requirements rejected.")
+```
+
+=======================================================================================================
+##  KubePilot AI - RAG Data Ingestion
+
+```py
+EMBEDDING_MODEL = "text-embedding-3-small"
+CHUNK_SIZE = 500
+CHUNK_OVERLAP = 50
+
+def ingest_documents(documents):
+
+    for document in documents:
+
+        # 1. Load document
+        text = load_document(document)
+
+        # 2. Clean and preprocess
+        cleaned_text = preprocess(text)
+
+        # 3. Token-aware, section-based chunking
+        chunks = split_into_chunks(
+            cleaned_text,
+            chunk_size=CHUNK_SIZE,
+            chunk_overlap=CHUNK_OVERLAP
+        )
+
+        # 4. Generate embeddings
+        for chunk in chunks:
+
+            vector = generate_embedding(
+                model=EMBEDDING_MODEL,
+                text=chunk.text
+            )
+
+            # 5. Store vector and metadata in Qdrant
+            qdrant.upsert(
+                collection="kubernetes_runbooks",
+                id=chunk.id,
+                vector=vector,
+                payload={
+                    "text": chunk.text,
+                    "source": document.source,
+                    "document_type": document.type,
+                    "k8s_version": document.k8s_version
+                }
+            )
+
+    return "Ingestion completed"
+```
+
+##  KubePilot AI - RAG Data Retrival
+
+```py
+EMBEDDING_MODEL = "text-embedding-3-small"
+RERANKER_MODEL = "BAAI/bge-reranker-v2-m3"
+LLM_MODEL = "gpt-5.5"
+
+TOP_K = 20
+FINAL_TOP_K = 5
+MAX_CONTEXT_TOKENS = 3000
+
+def retrieve_documents(user_query, filters):
+
+    # 1. Convert user query to embedding
+    query_vector = generate_embedding(
+        model=EMBEDDING_MODEL,
+        text=user_query
+    )
+
+    # 2. Similarity search in Qdrant
+    candidates = qdrant.search(
+        collection="kubernetes_runbooks",
+        vector=query_vector,
+        top_k=TOP_K,
+        metadata_filter=filters
+    )
+
+    # 3. Rerank retrieved documents
+    reranked_chunks = rerank(
+        model=RERANKER_MODEL,
+        query=user_query,
+        documents=candidates
+    )
+
+    # 4. Select top 5 chunks
+    top_chunks = reranked_chunks[:FINAL_TOP_K]
+
+    # 5. Build context within token budget
+    context = build_context(
+        chunks=top_chunks,
+        max_tokens=MAX_CONTEXT_TOKENS
+    )
+
+    return {
+        "context": context,
+        "sources": extract_sources(top_chunks)
+    }
+
+
+def rag_pipeline(user_query, filters):
+
+    # 6. Retrieve relevant documents
+    rag_result = retrieve_documents(
+        user_query=user_query,
+        filters=filters
+    )
+
+    # 7. Construct prompt with retrieved context
+    prompt = f"""
+    You are a Kubernetes troubleshooting assistant.
+
+    Use the retrieved Kubernetes runbooks and
+    troubleshooting documentation to answer
+    the user's question.
+
+    Retrieved Context:
+    {rag_result["context"]}
+
+    User Question:
+    {user_query}
+
+    Instructions:
+    1. Answer based on retrieved context.
+    2. Identify possible root causes.
+    3. Provide troubleshooting steps.
+    4. Cite relevant runbook sources.
+    5. If information is insufficient, say so.
+    6. Do not execute remediation actions.
+    """
+
+    # 8. Call GPT-5.5 with retrieved context
+    response = llm.invoke(
+        model=LLM_MODEL,
+        prompt=prompt
+    )
+
+    # 9. Return generated answer with sources
+    return {
+        "answer": response,
+        "sources": rag_result["sources"]
+    }
+
+
+# 10. Example execution
+result = rag_pipeline(
+    user_query="Why is my Kubernetes pod getting OOMKilled?",
+    filters={"document_type": "runbook"}
+)
+
+print(result["answer"])
+print(result["sources"])
+```
+############################################################################################################

@@ -227,3 +227,77 @@ GROUP BY
 ORDER BY
     c.cluster_id;
 ```
+
+#######################################################################################################
+
+```sql
+-- select
+--     agent_name, 
+--     COUNT(e.execution_id) AS total_executions,
+--     SUM(CASE WHEN e.status = 'SUCCESS' THEN 1 ELSE 0 END) AS success,
+--     SUM(CASE WHEN e.status = 'FAILED' THEN 1 ELSE 0 END) AS failed
+-- FROM 
+--     agents a
+-- LEFT JOIN
+--     executions e
+-- ON
+--     a.agent_id = e.agent_id
+-- GROUP BY 
+--     a.agent_id;
+
+
+-- select
+--     agent_name, 
+--     ROUND(AVG(CASE WHEN e.status = 'SUCCESS' THEN e.duration_ms END), 0) AS avg_duration_ms
+-- FROM 
+--     agents a
+-- LEFT JOIN
+--     executions e
+-- ON
+--     a.agent_id = e.agent_id
+-- GROUP BY 
+--     a.agent_id
+-- HAVING 
+--     avg_duration_ms IS NOT NULL
+-- ORDER BY
+--     avg_duration_ms DESC;
+
+
+
+
+-- select
+--     agent_name, 
+--     SUM(e.cost) AS total_cost
+-- FROM 
+--     agents a
+-- LEFT JOIN
+--     executions e
+-- ON
+--     a.agent_id = e.agent_id
+-- GROUP BY 
+--     a.agent_id
+-- HAVING 
+--     total_cost > 0.05 AND total_cost IS NOT NULL 
+-- ORDER BY
+--     total_cost DESC;
+
+
+-- select
+--     agent_name, 
+--     COUNT(e.execution_id) AS total_executions,
+--     SUM(CASE WHEN e.status = 'SUCCESS' THEN 1 ELSE 0 END) AS successful_executions,
+--     ROUND(SUM(CASE WHEN e.status = 'SUCCESS' THEN 1 ELSE 0 END) * 100 / COUNT(e.execution_id), 2) AS success_rate
+-- FROM 
+--     agents a
+-- LEFT JOIN
+--     executions e
+-- ON
+--     a.agent_id = e.agent_id
+-- GROUP BY 
+--     a.agent_id
+-- HAVING 
+--     successful_executions IS NOT NULL AND success_rate IS NOT NULL
+-- ORDER BY
+--     success_rate DESC;
+```
+##################################################################################
