@@ -1,10 +1,18 @@
-nums = [2, 4, 6, 8, 10, 12]
-k = 3
+events = [
+    {"tool": "get_pod", "args": {"pod": "payments-1"}, "request_id": "r1"},
+    {"tool": "get_pod", "args": {"pod": "payments-1"}, "request_id": "r2"},
+    {"tool": "restart_pod", "args": {"pod": "payments-1"}, "request_id": "r3"},
+    {"tool": "restart_pod", "args": {"pod": "payments-1"}, "request_id": "r4"},
+    {"tool": "get_pod", "args": {"pod": "orders-1"}, "request_id": "r5"},
+]
 
-sum = 0
-init = 0
-for i in range(init, k):
-    sum = sum + nums[i]
-    init += 1
+group = []
+seen = set()
+for event in events:
+    tool = (event["tool"], event["args"]["pod"])
 
-print(sum)
+    if tool not in seen:
+        seen.add(tool)
+        group.append(event)
+
+print(group)

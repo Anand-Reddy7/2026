@@ -349,3 +349,109 @@ print(result)
 | Most-used agent tool | O(n) | O(k) |
 
 Hash-based operations assume average-case dictionary/set performance. Space includes constructed results, but excludes the original input. Here k represents the relevant number of distinct keys or groups.
+
+##############################################################################################################
+
+## Join List -> String ["Hello", "Anand", "reddy"] to "HelloAnandreddy"
+
+```python
+n_list = ["Hello", "Anand", "reddy"]
+print("".join(n_list))
+```
+
+## Reverse words in a sentence.
+```py
+s = "I love Python"
+print(s.split()[::-1])
+```
+
+## Get Unique Charecters with preserverd order
+```py
+print("".join(dict.fromkeys(name)))
+```
+
+## Character frequency and first non-repeating character
+name = "programming"
+
+```py
+non_repet = {}
+for char in name:
+    non_repet[char] = non_repet.get(char, 0) + 1
+
+for k, v in non_repet.items():
+    if v == 1:
+        print(f"First Non repeting charecter is: {k}")
+        break
+```
+
+
+## Remove duplicates preserving order	[1,2,2,3,1] → [1,2,3]
+```py
+n = [1,2,2,3,1]
+print(list(dict.fromkeys(n)))
+```
+
+## Find the missing value
+```py
+n = [1,2,4,5,7,11,7,8]
+n.sort()
+
+for i in range(1, n[-1]):
+    if i not in n:
+        print(f"Missing value is : {i}")
+```
+## Flatten List and print only unique values and preserve the order
+ls = [1, 2, [2, 3], 3, 4, [7,8,3], [5,8]] 
+
+```py
+flatten_list = []
+def flatten(ls):
+    for l in ls:
+        if isinstance(l, list):
+            flatten(l) # or flatten_list.extend(l)
+        else:
+            flatten_list.append(l)
+    return flatten_list
+result = flatten(ls)
+
+uni_li = []
+for i in flatten_list:
+    if i not in uni_li:
+        uni_li.append(i)
+print(uni_li)
+
+## Output
+[1, 2, 3, 4, 7, 8, 5]
+```
+## Solve the below issue.
+
+```py
+# Input
+events = [
+    {"tool": "get_pod", "args": {"pod": "payments-1"}, "request_id": "r1"},
+    {"tool": "get_pod", "args": {"pod": "payments-1"}, "request_id": "r2"},
+    {"tool": "restart_pod", "args": {"pod": "payments-1"}, "request_id": "r3"},
+    {"tool": "restart_pod", "args": {"pod": "payments-1"}, "request_id": "r4"},
+    {"tool": "get_pod", "args": {"pod": "orders-1"}, "request_id": "r5"},
+]
+
+# output
+[
+    {'tool': 'get_pod', 'args': {'pod': 'payments-1'}, 'request_id': 'r1'}, 
+    {'tool': 'restart_pod', 'args': {'pod': 'payments-1'}, 'request_id': 'r3'}, 
+    {'tool': 'get_pod', 'args': {'pod': 'orders-1'}, 'request_id': 'r5'}
+]
+
+# Solution
+unique_events = set()
+answer = []
+for event in events:
+    key = (event["tool"], event["args"]["pod"])
+    if key not in unique_events:
+        unique_events.add(key)
+        answer.append(event)
+        
+print(answer)
+```
+
+
