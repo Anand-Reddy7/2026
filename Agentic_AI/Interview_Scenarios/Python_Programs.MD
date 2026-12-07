@@ -454,4 +454,148 @@ for event in events:
 print(answer)
 ```
 
+####################################################################################################
+## Turing
 
+```py
+# Python Coding Question — Bird API Integration
+
+## Problem Statement
+
+Define a Python class called `Bird` that models data fetched
+from an external API.
+
+The class should demonstrate fundamental OOP principles,
+HTTP integration, and data organization using pandas.
+
+## Requirements
+
+1. Define a class called `Bird` with two attributes:
+   - `image` (str)
+   - `fact` (str)
+
+2. Initialize both attributes as empty strings.
+
+3. Implement a method that calls the following API to fetch
+   a random bird image and fact:
+
+   https://some-random-api.com/animal/bird
+
+4. Populate the class attributes with the API response.
+
+5. After fetching, print the image URL and fact to the console.
+
+6. Instantiate the `Bird` class three times and call the API
+   for each instance.
+
+7. Collect the results into a pandas DataFrame with the
+   following columns:
+   - Image
+   - Fact
+
+8. Print the resulting DataFrame.
+
+## Technical Constraints
+
+- Use the `requests` library for HTTP calls.
+- Use `pandas` for creating the DataFrame.
+- Use type hints on the class attributes.
+- The API returns JSON with the keys `image` and `fact`.
+
+## Expected Output
+
+### Single Bird Fetch
+
+Image: https://example.com/bird1.jpg
+
+Fact: A group of flamingos is called a 'flamboyance'.
+
+### Bird Table (3 Iterations)
+
+| Image | Fact |
+|---|---|
+| https://example.com/bird1.jpg | A group of flamingos is ... |
+| https://example.com/bird2.jpg | The Arctic Tern migrates ... |
+| https://example.com/bird3.jpg | Owls cannot move their ... |
+```
+
+
+```py
+## Answer
+import requests
+class Bird:
+    def __init__(self):
+        self.image: str=""
+        self.fact: str=""
+
+    def data(self, urls):
+        response = requests.get(urls)
+        response.raise_for_status()
+
+        data = response.json()
+        self.image = data["image"]
+        self.fact = data["fact"]
+
+        print(f"Image: {self.image}")
+        print(f"Fact: {self.fact}")
+
+urls = "https://some-random-api.com/animal/bird"
+birds = Bird()
+birds.data(urls)
+```
+
+
+####################################################################################
+## Writing a Chunking mechanisam. Don't use open library frameworks.
+
+```py
+class Chunking:
+
+    def __init__(self, chunk_size, overlap):
+        self.chunk_size = chunk_size
+        self.overlap = overlap
+
+        self.verify()
+
+        self.step = self.chunk_size - self.overlap
+
+    def verify(self):
+        if self.chunk_size <= 0:
+            raise ValueError("Chunk size must be greater than zero")
+
+        if self.overlap < 0:
+            raise ValueError("Overlap cannot be negative")
+
+        if self.overlap >= self.chunk_size:
+            raise ValueError("Overlap must be smaller than chunk size")
+
+    def chunk(self, text):
+        words = text.split()
+        result = []
+
+        start = 0
+
+        while start < len(words):
+            end = start + self.chunk_size
+
+            word = words[start:end]
+
+            result.append(" ".join(word))
+
+            if end >= len(words):
+                break
+
+            start = start + self.step
+
+        return result
+
+
+text = "A B C D E F G H I J K L M N O"
+
+chunking = Chunking(5, 2)
+
+data = chunking.chunk(text)
+
+print(data)
+```
+####################################################################################

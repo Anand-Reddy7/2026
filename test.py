@@ -1,18 +1,23 @@
-events = [
-    {"tool": "get_pod", "args": {"pod": "payments-1"}, "request_id": "r1"},
-    {"tool": "get_pod", "args": {"pod": "payments-1"}, "request_id": "r2"},
-    {"tool": "restart_pod", "args": {"pod": "payments-1"}, "request_id": "r3"},
-    {"tool": "restart_pod", "args": {"pod": "payments-1"}, "request_id": "r4"},
-    {"tool": "get_pod", "args": {"pod": "orders-1"}, "request_id": "r5"},
-]
+import requests
+class Bird:
+    def __init__(self):
+        self.image: str=""
+        self.fact: str=""
 
-group = []
-seen = set()
-for event in events:
-    tool = (event["tool"], event["args"]["pod"])
+    def data(self, urls):
+        response = requests.get(urls)
+        response.raise_for_status()
 
-    if tool not in seen:
-        seen.add(tool)
-        group.append(event)
+        data = response.json()
+        self.image = data["image"]
+        self.fact = data["fact"]
 
-print(group)
+        print(f"Image: {self.image}")
+        print(f"Fact: {self.fact}")
+
+urls = "https://some-random-api.com/animal/bird"
+birds = Bird()
+birds.data(urls)
+
+
+
