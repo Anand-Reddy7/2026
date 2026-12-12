@@ -599,3 +599,50 @@ data = chunking.chunk(text)
 print(data)
 ```
 ####################################################################################
+
+```py
+agents = [
+    {"name": "rag_agent", "status": "success", "latency": 120},
+    {"name": "monitoring_agent", "status": "failed", "latency": 200},
+    {"name": "rag_agent", "status": "success", "latency": 180},
+    {"name": "automation_agent", "status": "success", "latency": 300},
+    {"name": "monitoring_agent", "status": "success", "latency": 100},
+    {"name": "rag_agent", "status": "failed", "latency": 400},
+    {"name": "rag_agent", "status": "failed", "latency": 100}
+]
+
+result = {}
+for agent in agents:
+    name = agent["name"]
+    status = agent["status"]
+    latency = agent["latency"]
+
+    if name not in result:
+        result[name]= {
+            "total": 0,
+            "success": 0,
+            "failed": 0,
+            "total_latency": 0
+        }
+
+    result[name]["total"] += 1
+
+    if status == "success":
+        result[name]["success"] += 1
+
+    if status == "failed":
+            result[name]["failed"] += 1
+
+    result[name]["total_latency"] += latency
+
+for key, value in result.items():
+     value["avg_latency"] = round(value["total_latency"] / value["total"], 2)
+
+     value["success_rate"] = (value["success"] / value["total"] * 100)
+
+     del value["total_latency"]
+
+print(result)
+```
+          
+#################################################################################################

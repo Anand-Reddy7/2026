@@ -48,3 +48,35 @@ How do you optimize LLM inference costs?
 How do you update the knowledge base without downtime?
 How do you prevent agents from executing unauthorized operations?
 Why did you choose multi-agent architecture over a single agent?
+
+## Different Types of input gaurdrails ?
+| Guardrail Type | Purpose | Example |
+|---|---|---|
+| Input Guardrails | Validate incoming user requests | Detect prompt injection |
+| Output Guardrails | Validate generated responses | Prevent sensitive data leakage |
+| PII Guardrails | Protect personal information | Mask email, phone and Aadhaar numbers |
+| Topic Guardrails | Restrict unsupported topics | Allow only Kubernetes-related queries |
+| Grounding Guardrails | Prevent unsupported answers | Validate responses against RAG documents |
+| Content Safety Guardrails | Detect harmful or inappropriate content | Toxicity detection |
+| Tool Guardrails | Control agent tool execution | Prevent unauthorized pod deletion |
+| Authorization Guardrails | Enforce user permissions | Restrict production cluster access |
+| Memory Guardrails | Protect agent memory | Prevent memory poisoning |
+
+## What action should KubePilot AI take?
+| Detected Risk | Application Action |
+|---|---|
+| Prompt injection | Block |
+| Jailbreak | Block |
+| Email address | Mask if unnecessary |
+| Phone number | Mask if unnecessary |
+| Password or API token | Block or redact |
+| Off-topic question | Reject with an appropriate message |
+| Harmful content | Block |
+| No detected risk | Continue agent execution |
+
+## IBM Components
+| Component | Purpose | Required for Guardrail Integration? |
+|---|---|---|
+| IBM watsonx.ai | Access, train, deploy and invoke AI models | Yes, for managed model access |
+| IBM watsonx.data | Data management and analytics | No |
+| IBM watsonx.governance | AI governance, evaluation and monitoring | Not necessarily |
