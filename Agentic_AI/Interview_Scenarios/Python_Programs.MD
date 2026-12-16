@@ -646,3 +646,66 @@ print(result)
 ```
           
 #################################################################################################
+
+```py
+# Input 
+# li = [1,2,3,4,5,6,7,8]
+# k = 3
+# Expected Output: [6,7,8,1,2,3,4,5]
+
+def rotate_array(nums, k):
+    if k > len(nums) or k < 0:
+        raise ValueError("Invalid K value")
+
+    window = len(nums) - k
+    window_list = nums[window:]
+
+    fin_list = []
+    for i in range(window):
+        fin_list.append(nums[i])
+
+    window_list = window_list + fin_list
+    return window_list
+
+
+nums = [1, 2, 3, 4, 5, 6, 7, 8]
+k = 3
+
+print(rotate_array(nums, k))
+```
+#################################################################################################
+
+```py
+# You are given a list prices, where prices[i] represents the price of a stock on the ith day.
+# You want to maximize your profit by choosing a single day to buy one stock and choosing a different day in the future to sell that stock.
+# Conditions:
+#- You can buy the stock only once.
+#- You can sell the stock only once.
+#- You must buy before selling.
+#- Return the maximum possible profit.
+#- If no profit is possible, return 0.
+
+def max_profit(prices):
+    left = 0
+    right = 1
+    max_profit = 0
+
+    while right < len(prices):
+
+        if prices[left] < prices[right]:
+            profit = prices[right] - prices[left]
+
+            if profit > max_profit:
+                max_profit = profit
+        else:
+            left = another 
+
+        right += 1
+
+    return max_profit
+
+
+prices = [7, 1, 5, 4, 6, 3]
+print(max_profit(prices))
+```
+

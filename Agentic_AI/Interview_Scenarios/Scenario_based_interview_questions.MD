@@ -67,11 +67,11 @@ Why did you choose multi-agent architecture over a single agent?
 |---|---|
 | Prompt injection | Block |
 | Jailbreak | Block |
+| Harmful content | Block |
 | Email address | Mask if unnecessary |
 | Phone number | Mask if unnecessary |
 | Password or API token | Block or redact |
 | Off-topic question | Reject with an appropriate message |
-| Harmful content | Block |
 | No detected risk | Continue agent execution |
 
 ## IBM Components
@@ -80,3 +80,11 @@ Why did you choose multi-agent architecture over a single agent?
 | IBM watsonx.ai | Access, train, deploy and invoke AI models | Yes, for managed model access |
 | IBM watsonx.data | Data management and analytics | No |
 | IBM watsonx.governance | AI governance, evaluation and monitoring | Not necessarily |
+
+## Gen Vs Agentic AI
+Generative AI focuses on generating new content based on user input and learned knowledge. Agentic AI extends these capabilities by introducing goal-oriented reasoning, planning, tool execution, memory and autonomous decision-making.
+
+## Generator
+A generator is a special type of iterator that produces values lazily using the yield keyword.
+
+Unlike return, yield pauses function execution and preserves its local state so that execution can resume later.
