@@ -698,7 +698,7 @@ def max_profit(prices):
             if profit > max_profit:
                 max_profit = profit
         else:
-            left = another 
+            left = right 
 
         right += 1
 

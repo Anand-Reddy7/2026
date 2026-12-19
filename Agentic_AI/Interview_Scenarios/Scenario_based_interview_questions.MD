@@ -88,3 +88,38 @@ Generative AI focuses on generating new content based on user input and learned 
 A generator is a special type of iterator that produces values lazily using the yield keyword.
 
 Unlike return, yield pauses function execution and preserves its local state so that execution can resume later.
+
+## RAG VS Agentic RAG
+Traditional RAG follows a predefined pipeline where we convert the user question into an embedding, retrieve relevant chunks from a vector database, rerank them and pass the context to the LLM for answer generation.
+
+The limitation is that the basic pipeline cannot dynamically decide whether the retrieved information is sufficient or whether additional retrieval is required.
+
+Agentic RAG addresses this limitation by introducing an agent with reasoning, planning, tool selection and iterative retrieval capabilities.
+
+## # Prompt Technics
+In Agentic AI, prompting also guides decision-making, planning, tool selection, task execution, and multi-agent collaboration.
+
+In Agentic AI, the major prompting techniques are Zero-Shot, Few-Shot, Chain-of-Thought, ReAct, Plan-and-Execute, Reflection, Role-Based, RAG and Structured Output Prompting.
+
+1. Zero Shot
+Zero-shot prompting means instructing the LLM to perform a task without providing any examples.
+
+2. Few-Shot
+Few-shot prompting means providing a few input-output examples to help the LLM understand the expected behavior and response pattern.
+
+3. Chain-of-Thought
+Chain-of-Thought prompting encourages the model to break down complex problems into intermediate reasoning steps before producing a final answer.
+
+4. ReAct 
+It combines reasoning with external tool execution. The agent decides which action to perform, observes the result and uses that observation to determine the next action.
+
+5. Role-Based Prompting
+Role-based prompting assigns a specific identity, responsibility, domain expertise and behavioral constraints to the LLM.
+This is especially useful in multi-agent architectures.
+
+6. RAG Prompting
+RAG prompting, also called context-augmented or grounding prompting, provides externally retrieved information to the LLM along with the user question.
+
+7. Structured Output Prompting
+Structured output prompting instructs the LLM to return information in a predefined format or schema.
+It is particularly important when the output is consumed by another agent, API or application.
